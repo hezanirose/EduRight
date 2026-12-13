@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduRight</title>
+<meta name="claude:search" content="EduRight is a minimalist virtual classroom for live online lessons. Students join with just a name and teachers sign in with email and password, then use a video grid, screen sharing, raise hand, chat and a participant list. It looks like a simplified Tencent Meeting or Zoom, with a calm blue and white interface. Teachers can give students star, butterfly and flower rewards.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F5F6F8;--ink:#1B2130;--mute:#6B7385;--line:#DDE1E8;--panel:#fff;--accent:#2457F5;--accent-ink:#fff;--danger:#E5484D;--stage:#10131A;--tile:#1C212C;--tile-ink:#E8EBF2;
+color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1218;--ink:#E8EBF2;--mute:#8F98AC;--line:#2A303D;--panel:#171B24;--accent:#6C8DFF;--accent-ink:#0F1218}}
+:root[data-theme="dark"]{--bg:#0F1218;--ink:#E8EBF2;--mute:#8F98AC;--line:#2A303D;--panel:#171B24;--accent:#6C8DFF;--accent-ink:#0F1218}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* join */
+#join{min-height:100%;display:grid;place-items:center;padding:24px}
+.box{width:min(380px,100%)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-bottom:36px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 28px}
+label.f{display:block;font-weight:500;font-size:13px;margin:0 0 6px;color:var(--mute)}
+.alt{margin:-6px 0 18px;font-size:13px}
+.link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.seg input:checked+span{border-color:var(--accent);color:var(--accent);font-weight:700}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;gap:18px;margin-bottom:24px}
+.chk label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.primary{width:100%;padding:12px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+#err{color:var(--danger);min-height:22px;margin:0 0 8px;font-size:13px}
+
+/* room */
+#room{height:100%;display:flex;background:var(--stage);color:var(--tile-ink)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-size:14px}
+.top b{font-weight:700}.top span{color:#98A1B5}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;padding:0 18px 12px}
+.grid.sharing{grid-template-columns:1fr 200px;grid-auto-rows:minmax(90px,1fr)}
+.tile{position:relative;background:var(--tile);border-radius:10px;overflow:hidden;display:grid;place-items:center;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .2s}
+.tile.speaking{outline-color:var(--accent)}
+.tile video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;color:#fff}
+.tag{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);padding:2px 9px;border-radius:6px;font-size:13px;display:flex;gap:6px;align-items:center}
+.tag svg{color:#FF8A8E}
+.hand{position:absolute;right:8px;top:8px;background:var(--accent);color:var(--accent-ink);padding:2px 9px;border-radius:6px;font-size:12px;font-weight:700}
+.share{grid-row:span 6;background:#fff;color:#1B2130}
+.share video{background:#000;object-fit:contain}
+.slide{padding:32px;text-align:left;width:100%}
+.slide small{color:#6B7385}.slide h2{font-size:34px;margin:6px 0 10px;letter-spacing:-.02em}.slide p{font-size:26px;margin:0}
+.bar{display:flex;justify-content:center;gap:6px;padding:10px 12px 16px;flex-wrap:wrap}
+.bar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:74px;padding:8px 6px;border:0;border-radius:10px;background:transparent;color:var(--tile-ink);cursor:pointer;font-size:12px}
+.bar button:hover{background:#1C212C}
+.bar button.off{color:#FF8A8E}
+.bar button.on{color:#8FB0FF}
+.bar .leave{color:#fff;background:var(--danger);margin-left:10px}
+.bar .leave:hover{background:#cf383d}
+aside{width:320px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:14px;border:0;background:none;cursor:pointer;color:var(--mute);font-weight:500}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--accent)}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+#msgs,#people{flex:1;overflow:auto;padding:14px 16px;margin:0;list-style:none}
+#msgs li{margin-bottom:12px}#msgs b{font-size:13px}#msgs small{color:var(--mute);margin-left:6px}#msgs p{margin:2px 0 0;overflow-wrap:anywhere}
+#people li{display:flex;align-items:center;gap:10px;padding:7px 0}
+#people .av{width:32px;height:32px;font-size:12px}
+#people .n{flex:1}#people small{color:var(--mute);display:block;line-height:1.2}
+.mini{border:1px solid var(--line);background:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px}
+.acts{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+#chatf{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+#chatf input{margin:0;flex:1}
+#chatf button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer}
+.rw{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px;font-size:12px}
+.rw:empty{display:none}
+.pop{position:absolute;left:50%;bottom:30%;font-size:44px;pointer-events:none;animation:rise 1.6s ease-out forwards}
+@keyframes rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-90px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none;opacity:0}}
+.give{display:flex;gap:4px}
+.give button{border:1px solid var(--line);background:none;border-radius:6px;padding:2px 6px;cursor:pointer;font-size:15px;line-height:1.3}
+.give button:hover{background:var(--bg)}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#fff;color:#1B2130;padding:8px 16px;border-radius:8px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:20}
+@media (max-width:760px){
+aside{position:fixed;inset:0;width:auto;z-index:10}
+.grid.sharing{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(90px,1fr)}
+.share{grid-column:1/-1;grid-row:span 3}
+.bar button{min-width:58px}.bar .leave{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<section id="join">
+  <div class="box">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="1" y="3" width="17" height="14" rx="5" fill="var(--accent)"/><rect x="10" y="10" width="17" height="14" rx="5" fill="var(--ink)" opacity=".85"/></svg>
+      EduRight
+    </div>
+    <h1>Join your class</h1>
+    <p class="sub">Students join with a name. Teachers sign in.</p>
+    <div class="seg" role="radiogroup" aria-label="Role">
+      <label><input type="radio" name="role" value="student" checked><span>Student</span></label>
+      <label><input type="radio" name="role" value="teacher"><span>Teacher</span></label>
+    </div>
+    <div id="nameRow"><label class="f" for="name">Your name</label>
+    <input id="name" type="text" autocomplete="name" maxlength="30"></div>
+    <div id="tRow" hidden>
+      <label class="f" for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" maxlength="80">
+      <label class="f" for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" maxlength="80">
+      <p class="alt"><button type="button" class="link" id="mode"></button></p>
+    </div>
+    <div class="chk">
+      <label><input type="checkbox" id="m" checked> Microphone on</label>
+      <label><input type="checkbox" id="c"> Camera on</label>
+    </div>
+    <p id="err" role="alert"></p>
+    <button class="primary" id="go">Join class</button>
+  </div>
+</section>
+
+<section id="room" hidden>
+  <div class="main">
+    <div class="top"><div><b id="cname"></b> <span id="count"></span></div><span id="clock">00:00</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="bar">
+      <button data-a="mic" data-i="mic"><span class="l"></span></button>
+      <button data-a="cam" data-i="video"><span class="l"></span></button>
+      <button data-a="share" data-i="share"><span class="l"></span></button>
+      <button data-a="hand" data-i="hand"><span class="l"></span></button>
+      <button data-a="chat" data-i="chat"><span class="l">Chat</span></button>
+      <button data-a="people" data-i="users"><span class="l">People</span></button>
+      <button data-a="leave" class="leave"><span class="l">Leave</span></button>
+    </div>
+  </div>
+  <aside id="panel" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tChat" aria-selected="true">Chat</button>
+      <button role="tab" id="tPeople" aria-selected="false">People</button>
+    </div>
+    <div class="pane" id="pChat">
+      <ul id="msgs" aria-live="polite"></ul>
+      <div id="chatf"><input id="msg" type="text" placeholder="Message everyone" aria-label="Message" maxlength="300" autocomplete="off"><button id="send">Send</button></div>
+    </div>
+    <div class="pane" id="pPeople" hidden>
+      <ul id="people"></ul>
+      <div class="acts" id="tacts" hidden><button class="mini" id="muteAll">Mute all</button><button class="mini" id="lowerAll">Lower hands</button></div>
+    </div>
+  </aside>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const ICON={
+mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+video:'<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+share:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.4L3.3 16.4a2 2 0 0 1 3-2.6L8 15.5"/>',
+chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'};
+const ic=(n,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(b.dataset.i)));
+
+let me,P=[],stream=null,share=null,sharing=false,panel=null,chat=[],sp=null,timers=[],t0=0,host;
+const bar=a=>$(`[data-a=${a}]`);
+const initials=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const hue=n=>[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360;
+const fmt=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+
+let mode='in';
+const role=()=>document.querySelector('input[name=role]:checked').value;
+function syncForm(){
+  const t=role()==='teacher';
+  $('#tRow').hidden=!t;$('#nameRow').hidden=t&&mode==='in';
+  $('#mode').textContent=mode==='in'?'New teacher? Create an account':'Have an account? Sign in';
+  $('#go').textContent=!t?'Join class':mode==='in'?'Sign in':'Create account';
+  $('#err').textContent='';
+}
+document.querySelectorAll('input[name=role]').forEach(r=>r.onchange=syncForm);
+$('#mode').onclick=()=>{mode=mode==='in'?'new':'in';syncForm()};
+syncForm();
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const acc={
+  get(){try{return JSON.parse(localStorage.getItem('cctalk-teachers')||'{}')}catch(e){return{}}},
+  set(o){try{localStorage.setItem('cctalk-teachers',JSON.stringify(o));return true}catch(e){return false}}
+};
+async function authenticate(){
+  const err=m=>{$('#err').textContent=m;return null};
+  if(role()==='student'){const n=$('#name').value.trim();return n?{name:n}:err('Enter your name to join.')}
+  const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value;
+  if(!/^\S+@\S+\.\S+$/.test(email))return err('Enter a valid email address.');
+  if(!pw)return err('Enter your password.');
+  const all=acc.get();
+  if(mode==='new'){
+    const n=$('#name').value.trim();
+    if(!n)return err('Enter your name.');
+    if(pw.length<8)return err('Use a password with at least 8 characters.');
+    if(all[email])return err('This email already has an account. Sign in instead.');
+    all[email]={name:n,h:await hash(email+':'+pw)};
+    return acc.set(all)?{name:n}:err('Could not save the account in this browser.');
+  }
+  if(!all[email])return err('No account for this email. Create an account first.');
+  if(all[email].h!==await hash(email+':'+pw))return err('Email or password is incorrect.');
+  return{name:all[email].name};
+}
+
+$('#go').onclick=async()=>{
+  const auth=await authenticate();if(!auth)return;$('#pw').value='';
+  const name=auth.name;
+  if(!name){$('#err').textContent='Enter your name to join.';$('#name').focus();return}
+  const teacher=document.querySelector('input[name=role]:checked').value==='teacher';
+  me={id:'me',name,role:teacher?'teacher':'student',mic:$('#m').checked,cam:false,hand:false};
+  host=teacher?me:{id:'h',name:'Ms. Rivera',role:'teacher',mic:true,cam:false,hand:false};
+  const st=['Ken Ito','Aiko Tanaka','Marco Silva','Priya Nair'].map((n,i)=>({id:'s'+i,name:n,role:'student',mic:i%2===0,cam:false,hand:false}));
+  P=teacher?[me,...st]:[host,...st,me];
+  chat=[{who:host.name,text:'Welcome, everyone. We’ll start with fractions.',t:new Date()},{who:'Ken Ito',text:'Good morning!',t:new Date()}];
+  $('#cname').textContent='EduRight class';
+  $('#join').hidden=true;$('#room').hidden=false;
+  t0=Date.now();
+  timers.push(setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000));
+  timers.push(setInterval(()=>{const on=P.filter(p=>p!==me&&p.mic);sp=on.length?on[Math.floor(Math.random()*on.length)].id:null;markSpeaker()},2400));
+  timers.push(setTimeout(()=>{const m=P.find(p=>p.id==='s2');if(m){m.hand=true;toast('Marco Silva raised a hand.');render()}},18000));
+  if(teacher)timers.push(setTimeout(()=>toast('Open People to give stars, butterflies and flowers.'),1500));
+  else{
+    timers.push(setTimeout(()=>give(me.id,'star',host.name),12000));
+    timers.push(setTimeout(()=>give('s1','fly',host.name),30000));
+    timers.push(setTimeout(()=>give(me.id,'flower',host.name),42000));
+  }
+  if($('#c').checked) await setCam(true);
+  render();renderChat();
+};
+
+async function setCam(on){
+  if(on){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:true});me.cam=true}
+    catch(e){me.cam=false;toast('Camera unavailable. Allow camera access in your browser.')}
+  }else{stream&&stream.getTracks().forEach(t=>t.stop());stream=null;me.cam=false}
+  render();
+}
+async function setShare(on){
+  if(on){
+    try{share=await navigator.mediaDevices.getDisplayMedia({video:true});share.getVideoTracks()[0].onended=()=>setShare(false)}
+    catch(e){share=null}
+    sharing=true;toast(share?'You are sharing your screen.':'Screen capture is blocked here. Showing a sample slide.');
+  }else{share&&share.getTracks().forEach(t=>t.stop());share=null;sharing=false}
+  render();
+}
+
+function tag(p){const d=document.createElement('div');d.className='tag';d.innerHTML=(p.mic?'':ic('mic',14))+'<span></span>';d.lastChild.textContent=p.name+(p===me?' (You)':'')+(p===host?' · Host':'');return d}
+function render(){
+  const g=$('#grid');g.className='grid'+(sharing?' sharing':'');g.innerHTML='';
+  if(sharing){
+    const s=document.createElement('div');s.className='tile share';
+    if(share){const v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=share;s.append(v)}
+    else s.innerHTML='<div class="slide"><small>Sample slide</small><h2>Adding fractions</h2><p>1/2 + 1/4 = 3/4</p></div>';
+    const t=document.createElement('div');t.className='tag';t.textContent=me.name+' is sharing';s.append(t);g.append(s);
+  }
+  P.forEach(p=>{
+    const t=document.createElement('div');t.className='tile';t.dataset.id=p.id;
+    if(p===me&&p.cam&&stream){const v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=stream;t.append(v)}
+    else{const a=document.createElement('div');a.className='av';a.style.background=`hsl(${hue(p.name)} 38% 42%)`;a.textContent=initials(p.name);t.append(a)}
+    t.append(tag(p));
+    {const r=rw(p),c=document.createElement('div');c.className='rw';c.textContent=Object.keys(RW).filter(k=>r[k]).map(k=>RW[k][0]+r[k]).join(' ');t.append(c)}
+    if(p.hand){const h=document.createElement('div');h.className='hand';h.textContent='Hand up';t.append(h)}
+    g.append(t);
+  });
+  markSpeaker();
+  $('#count').textContent=P.length+' in class';
+  const L=(a,t,cls)=>{const b=bar(a);b.querySelector('.l').textContent=t;b.classList.remove('off','on');if(cls)b.classList.add(cls)};
+  L('mic',me.mic?'Mute':'Unmute',me.mic?'':'off');
+  L('cam',me.cam?'Stop video':'Start video',me.cam?'':'off');
+  L('share',sharing?'Stop share':'Share',sharing?'on':'');
+  L('hand',me.hand?'Lower hand':'Raise hand',me.hand?'on':'');
+  bar('chat').classList.toggle('on',panel==='chat');bar('people').classList.toggle('on',panel==='people');
+  renderPeople();
+}
+function markSpeaker(){document.querySelectorAll('.tile[data-id]').forEach(t=>t.classList.toggle('speaking',t.dataset.id===sp))}
+
+const RW={star:['⭐','star'],fly:['🦋','butterfly'],flower:['🌸','flower']};
+const rw=p=>p.r||(p.r={star:0,fly:0,flower:0});
+function give(id,k,by){
+  const p=P.find(x=>x.id===id);if(!p)return;
+  rw(p)[k]++;render();
+  const t=document.querySelector(`.tile[data-id=${id}]`);
+  if(t){const e=document.createElement('div');e.className='pop';e.textContent=RW[k][0];t.append(e);setTimeout(()=>e.remove(),1700)}
+  toast(p===me?`${by||'Your teacher'} gave you a ${RW[k][1]}!`:`${p.name} received a ${RW[k][1]}.`);
+}
+
+function renderPeople(){
+  const u=$('#people');u.innerHTML='';
+  P.forEach(p=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<div class="av" style="background:hsl(${hue(p.name)} 38% 42%)">${initials(p.name)}</div><div class="n"></div>`;
+    li.querySelector('.n').innerHTML='<span></span><small></small>';
+    li.querySelector('span').textContent=p.name+(p===me?' (You)':'');
+    li.querySelector('small').textContent=(p===host?'Host':'Student')+(p.hand?', hand up':'')+(p.mic?'':', muted');
+    const r=rw(p),tot=Object.keys(RW).filter(k=>r[k]).map(k=>RW[k][0]+r[k]).join(' ');
+    if(tot)li.querySelector('small').textContent+=', '+tot;
+    if(me.role==='teacher'&&p.role==='student'){const g=document.createElement('div');g.className='give';Object.keys(RW).forEach(k=>{const b=document.createElement('button');b.textContent=RW[k][0];b.title='Give a '+RW[k][1];b.setAttribute('aria-label','Give '+p.name+' a '+RW[k][1]);b.onclick=()=>give(p.id,k);g.append(b)});li.append(g)}
+    u.append(li);
+  });
+  $('#tacts').hidden=me.role!=='teacher';
+}
+function renderChat(){
+  const u=$('#msgs');u.innerHTML='';
+  chat.forEach(m=>{const li=document.createElement('li');li.innerHTML='<b></b><small></small><p></p>';
+    li.querySelector('b').textContent=m.who===me.name?'You':m.who;li.querySelector('small').textContent=fmt(m.t);li.querySelector('p').textContent=m.text;u.append(li)});
+  u.scrollTop=u.scrollHeight;
+}
+function sendMsg(){
+  const i=$('#msg'),text=i.value.trim();if(!text)return;
+  chat.push({who:me.name,text,t:new Date()});i.value='';renderChat();
+  const replies=me.role==='teacher'?['Got it!','Thanks, that helps.']:['Good question. Let’s work it out together.','Thanks. Everyone, take a look at that.','Nice, keep going.'];
+  timers.push(setTimeout(()=>{chat.push({who:me.role==='teacher'?'Ken Ito':host.name,text:replies[Math.floor(Math.random()*replies.length)],t:new Date()});renderChat()},1500));
+}
+$('#send').onclick=sendMsg;
+$('#msg').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
+
+function openPanel(n){
+  panel=panel===n?null:n;const pn=$('#panel');pn.hidden=!panel;
+  if(panel){const c=panel==='chat';$('#pChat').hidden=!c;$('#pPeople').hidden=c;
+    $('#tChat').setAttribute('aria-selected',c);$('#tPeople').setAttribute('aria-selected',!c)}
+  render();
+}
+$('#tChat').onclick=()=>{panel=null;openPanel('chat')};
+$('#tPeople').onclick=()=>{panel=null;openPanel('people')};
+$('#muteAll').onclick=()=>{P.forEach(p=>{if(p!==me)p.mic=false});toast('Everyone else is muted.');render()};
+$('#lowerAll').onclick=()=>{P.forEach(p=>p.hand=false);render()};
+
+document.querySelector('.bar').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='mic'){me.mic=!me.mic;render()}
+  else if(a==='cam')setCam(!me.cam);
+  else if(a==='share')setShare(!sharing);
+  else if(a==='hand'){me.hand=!me.hand;toast(me.hand?'Your hand is raised.':'Your hand is lowered.');render()}
+  else if(a==='chat'||a==='people')openPanel(a);
+  else if(a==='leave'){
+    timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];
+    stream&&stream.getTracks().forEach(t=>t.stop());share&&share.getTracks().forEach(t=>t.stop());
+    stream=share=null;sharing=false;panel=null;$('#panel').hidden=true;
+    $('#room').hidden=true;$('#join').hidden=false;
+  }
+};
+</script>
+</body>
+</html>
